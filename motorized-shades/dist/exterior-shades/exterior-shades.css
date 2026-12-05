@@ -1,6 +1,6 @@
 /* Outdoor photography and crops, with the established landing-page layout. */
 .product-exterior-shades .paper-hero {
-  background-image: url('/assets/beacon-exterior-hero-poster.jpg');
+  background-image: url('/assets/beacon-exterior-hero-poster.webp');
   background-position: center;
 }
 .product-exterior-shades .paper-hero::before {
@@ -13,7 +13,7 @@
   object-position: center;
 }
 .product-exterior-shades .hardwood-consultation {
-  background-image: linear-gradient(100deg, #252520ed, #292925e8), url('/assets/beacon-gallery-outdoor-shade.jpg');
+  background-image: linear-gradient(100deg, #252520ed, #292925e8), url('/assets/beacon-gallery-outdoor-shade-1280.webp');
 }
 @media (max-width: 767px) {
   .product-exterior-shades .paper-hero {
