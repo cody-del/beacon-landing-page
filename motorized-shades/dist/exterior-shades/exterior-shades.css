@@ -8,6 +8,12 @@
 }
 .product-exterior-shades .hero-video {
   object-position: center;
+  /* Paint the poster from the first render (like the interior page); a late opacity reveal
+     would make the video a late LCP candidate on slow phones. */
+  opacity: 1;
+}
+.product-exterior-shades .hero-poster {
+  object-position: center;
 }
 .product-exterior-shades .hardwood-workshop img {
   object-position: center;
@@ -19,7 +25,8 @@
   .product-exterior-shades .paper-hero {
     background-position: 35% center;
   }
-  .product-exterior-shades .hero-video {
+  .product-exterior-shades .hero-video,
+  .product-exterior-shades .hero-poster {
     object-position: 35% center;
   }
 }

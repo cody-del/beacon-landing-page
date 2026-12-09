@@ -60,8 +60,8 @@ test('the lead form still reports to Beacon\'s Submit Lead Form action', () => {
 
 // Runs form.js against a stub page, submits once, and returns every gtag call. By default the
 // Turnstile script fails to load; pass a `turnstile` stub to have it load instead.
-async function submitForm({hostname, ok = true, body = {success: true}, turnstile, sent = [], scripts = [], clock = {now: 0}, beforeSubmit = () => {}, fullName, deferHumanCheck = false, observerAvailable = true} = {}) {
-  const values = {firstName: 'Jane', lastName: 'Doe', phone: '(830) 555-0100', email: 'jane@example.com', product: 'motorized-shades'};
+async function submitForm({hostname, ok = true, body = {success: true}, turnstile, sent = [], scripts = [], clock = {now: 0}, beforeSubmit = () => {}, fullName, deferHumanCheck = false, observerAvailable = true, product = 'motorized-shades'} = {}) {
+  const values = {firstName: 'Jane', lastName: 'Doe', phone: '(830) 555-0100', email: 'jane@example.com', product};
   if (fullName !== undefined) {
     delete values.firstName; delete values.lastName; values.fullName = fullName;
   }
@@ -248,6 +248,19 @@ test('full name: incomplete or overlong names do not submit or count conversions
     assert.deepEqual(await submitForm({hostname: 'go.beaconblinds.com', fullName, sent}), []);
     assert.equal(sent.length, 0);
   }
+});
+
+test('exterior full name: split into the same firstName/lastName, exterior form name kept', async () => {
+  const sent = [];
+  const calls = await submitForm({hostname: 'go.beaconblinds.com', fullName: ' Ana  de la Cruz ', product: 'exterior-shades', sent});
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].firstName, 'Ana');
+  assert.equal(sent[0].lastName, 'de la Cruz');
+  assert.equal(sent[0].product, 'exterior-shades');
+  assert.equal('fullName' in sent[0], false);
+  const conversions = calls.filter(([, event]) => event === 'conversion');
+  assert.equal(conversions.length, 1);
+  assert.equal(conversions[0][2].form_name, 'Exterior shades landing page consultation');
 });
 
 test('full name: rejected submissions do not count conversions', async () => {

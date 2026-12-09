@@ -46,7 +46,6 @@
 .product-interior-shades .interior-final-cta .hardwood-body{color:#eee;margin:20px 0 28px}
 .product-interior-shades :focus-visible{outline:3px solid #a45600;outline-offset:4px}
 .product-interior-shades .paper-hero :focus-visible,.product-interior-shades .interior-final-cta :focus-visible,.product-interior-shades .interior-consultation-copy :focus-visible{outline-color:#fff}
-.interior-mobile-contact{display:none}
 @media(max-width:900px){
  .product-interior-shades .hardwood-consultation-grid{gap:28px}
  .product-interior-shades .hardwood-consultation h2{font-size:32px}
@@ -80,9 +79,6 @@
  .product-interior-shades .hardwood-gallery-heading h2{max-width:20ch;margin-inline:auto}
  .product-interior-shades .shade-carousel{--gallery-height:320px;--gallery-arrow-size:46px}
  .product-interior-shades .footer{padding-bottom:110px}
- .interior-mobile-contact:not([hidden]){display:flex;position:fixed;z-index:20;bottom:0;left:0;right:0;gap:10px;align-items:center;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #ddd;background:#fff;box-shadow:0 -4px 20px #0001;font-family:Inter,sans-serif}
- .interior-mobile-contact>a{font-size:12px;font-weight:700;text-align:center;text-decoration:none;flex:1;padding:14px 6px;min-height:46px;color:#211b12}
- .interior-mobile-contact .paper-button{font-size:13px}
 }
 .product-interior-shades .consultation-anchor{grid-column:2;grid-row:1}
 .product-interior-shades .interior-consultation-copy{grid-column:1;grid-row:1}
