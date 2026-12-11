@@ -21,7 +21,7 @@
 .paper-landing .hero-quote .hardwood-field label{margin-bottom:6px}
 .paper-landing .hero-quote .hardwood-field input{height:50px;padding:12px 14px;border-color:#85857e;background:#fff;font-size:16px}
 /* Placeholders are hints, not answers: lighter than typed text and no example names. */
-.paper-landing .hero-quote .hardwood-field input::placeholder{color:#8b9097;opacity:1}
+.paper-landing .hero-quote .hardwood-field input::placeholder{color:#6f7379;opacity:1}
 .paper-landing .hero-quote .hardwood-submit{min-height:52px;margin-top:18px}
 .paper-landing .hero-quote .hardwood-form .hardwood-form-note{margin-top:12px;line-height:1.5}
 .paper-landing .hero-quote .hardwood-form-reassurance{margin-top:14px;padding-top:12px}

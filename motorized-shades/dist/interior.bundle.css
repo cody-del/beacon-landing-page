@@ -951,7 +951,7 @@
 .reviews-google-icon{flex-shrink:0}
 .paper-landing .reviews-source,.reviews-source{font-size:14px;line-height:1.5;color:#636966;margin:0 0 9px}
 .paper-landing .reviews-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;min-height:100px;font-size:16px;line-height:25px;font-weight:400;margin:0;white-space:pre-line;color:#555b5e}
-.reviews-read-more{align-self:flex-start;cursor:pointer;color:#555b5e;border:0;background:none;padding:0;margin:19px 0 29px;font:400 15px/1.5 Inter,Arial,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.reviews-read-more{align-self:flex-start;cursor:pointer;color:#555b5e;border:0;background:none;padding:0;min-height:24px;margin:18px 0 28px;font:400 15px/1.5 Inter,Arial,sans-serif;text-decoration:underline;text-underline-offset:3px}
 .reviews-read-more:hover{color:#96580e}
 .reviews-author{display:flex;align-items:center;gap:12px;margin-top:auto;min-height:42px}
 .reviews-avatar{flex-shrink:0;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--avatar-color);color:white;font:400 24px/1 Inter,Arial,sans-serif}
@@ -1193,7 +1193,7 @@
 .paper-landing .hero-quote .hardwood-field label{margin-bottom:6px}
 .paper-landing .hero-quote .hardwood-field input{height:50px;padding:12px 14px;border-color:#85857e;background:#fff;font-size:16px}
 /* Placeholders are hints, not answers: lighter than typed text and no example names. */
-.paper-landing .hero-quote .hardwood-field input::placeholder{color:#8b9097;opacity:1}
+.paper-landing .hero-quote .hardwood-field input::placeholder{color:#6f7379;opacity:1}
 .paper-landing .hero-quote .hardwood-submit{min-height:52px;margin-top:18px}
 .paper-landing .hero-quote .hardwood-form .hardwood-form-note{margin-top:12px;line-height:1.5}
 .paper-landing .hero-quote .hardwood-form-reassurance{margin-top:14px;padding-top:12px}

@@ -110,3 +110,35 @@ test('the "Google review" label on review cards is dark enough to read (#636966 
   assert.match(read('reviews.css'), /\.reviews-source\{font-size:14px;line-height:1\.5;color:#636966;/);
   for (const [name, html] of Object.entries(pages)) assert.doesNotMatch(html, /color:#7b807e/, name);
 });
+
+// December 2026 quick fixes: placeholder contrast (WCAG 2.2 1.4.3), decorative stars, and the
+// exterior page's "Read more" buttons reaching the 24 px target size (WCAG 2.2 2.5.8).
+const contrastOnWhite = hex => {
+  const lin = v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  const [r, g, b] = [1, 3, 5].map(i => lin(parseInt(hex.slice(i, i + 2), 16)));
+  return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+};
+
+test('quote form placeholders reach 4.5:1 on the white field (was #8b9097, 3.2:1)', () => {
+  const color = read('hero-quote.css').match(/\.hero-quote \.hardwood-field input::placeholder\{color:(#[0-9a-f]{6})/)?.[1];
+  assert.ok(color, 'hero-quote placeholder colour');
+  assert.ok(contrastOnWhite(color) >= 4.5, `${color} is ${contrastOnWhite(color).toFixed(2)}:1`);
+  for (const [name, html] of Object.entries(pages)) assert.match(html, new RegExp(`input::placeholder\\{color:${color}`), name);
+});
+
+for (const [name, html] of Object.entries(pages)) {
+  test(`${name}: star glyphs are hidden from screen readers; the rating stays as text`, () => {
+    const stars = [...body(html).matchAll(/<span class="(?:badge|reviews)-stars"([^>]*)>★★★★★<\/span>(<span class="reviews-sr-only">[^<]*<\/span>)?/g)];
+    assert.ok(stars.length >= 4, 'badge, summary and review cards');
+    for (const [tag, attrs] of stars) {
+      assert.equal(attrs, ' aria-hidden="true"', tag);
+    }
+    for (const [tag, attrs, srText] of stars.filter(([tag]) => tag.includes('reviews-sr-only'))) assert.equal(srText, '<span class="reviews-sr-only">5 out of 5 stars</span>', tag);
+    assert.equal(body(html).match(/★★★★★/g).length, stars.length, 'every star string is covered');
+    assert.doesNotMatch(html, /role="img" aria-label="5 out of 5 stars"/);
+  });
+}
+
+test('review "Read more" buttons are at least 24 px tall', () => {
+  assert.match(read('reviews.css'), /\.reviews-read-more\{[^}]*min-height:24px;margin:18px 0 28px;/);
+});
