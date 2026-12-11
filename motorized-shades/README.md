@@ -58,6 +58,8 @@ Six unique five-star Beacon Blinds reviews were transcribed from user-supplied s
 
 Leaflet map with one orange approximate outline matching the user-supplied service-area map. Community list, zoom controls, reset view, mobile layout, and a fallback are included. Geographic references and the reproducible boundary method are recorded in `dist/assets/map/SOURCES.md`. Run `python3 scripts/build-service-boundary.py` to rebuild and validate the outline from its stored screenshot trace.
 
+On touch screens (`pointer: coarse`) one-finger dragging is off, so a swipe over the map scrolls the page instead of panning the map; pinch zoom and the +/- buttons still work, and mouse users can still drag. `service-area.test.mjs` checks it.
+
 The five gallery project photographs were supplied by the user on September 22, 2026. Copies are stored as `dist/assets/beacon-gallery-*.jpg`; original files are unchanged.
 
 The gallery also includes three additional photos from the website’s [Recent Jobs gallery](https://beaconblinds.com/recent-jobs/), alongside the five original client photos. Three website photos were already present and are not duplicated. Optimized copies are stored as `dist/assets/beacon-website-*`. Source URLs are recorded in `content/gallery-sources.json`. The website’s video is not included in the photo carousel.

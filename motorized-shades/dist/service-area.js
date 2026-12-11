@@ -10,8 +10,12 @@
       if (!response.ok) throw new Error('Boundary unavailable');
       const data = await response.json();
       if (data.features?.length !== 1 || data.features[0].geometry?.type !== 'Polygon') throw new Error('Invalid service boundary');
+      // On touch screens a one-finger swipe must scroll the page, not pan the
+      // map, or visitors get stuck on it on the way to the closing quote section.
+      // Pinch, the +/- buttons and "Show full area" still work there.
+      const touchFirst = window.matchMedia?.('(pointer: coarse)').matches === true;
       const map = L.map(element, {
-        scrollWheelZoom:false, zoomControl:true, zoomSnap:0.1,
+        scrollWheelZoom:false, dragging:!touchFirst, zoomControl:true, zoomSnap:0.1,
         minZoom:6, maxZoom:14, attributionControl:true,
       });
       map.attributionControl.setPrefix(false);
