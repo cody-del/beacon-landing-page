@@ -104,3 +104,9 @@ test('phone bar: hidden while the form is on screen or a field has focus, shown 
   page.formVisible(true);
   assert.equal(page.bar.hidden, true);
 });
+
+test('the "Google review" label on review cards is dark enough to read (#636966 on white is 5.6:1, WCAG AA 4.5:1)', () => {
+  // It was #7b807e, 4.0:1 at 14 px. The interior page already used #636966 (interior.css).
+  assert.match(read('reviews.css'), /\.reviews-source\{font-size:14px;line-height:1\.5;color:#636966;/);
+  for (const [name, html] of Object.entries(pages)) assert.doesNotMatch(html, /color:#7b807e/, name);
+});
