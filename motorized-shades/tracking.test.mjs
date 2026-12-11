@@ -60,15 +60,26 @@ test('the lead form still reports to Beacon\'s Submit Lead Form action', () => {
 
 // Runs form.js against a stub page, submits once, and returns every gtag call. By default the
 // Turnstile script fails to load; pass a `turnstile` stub to have it load instead.
-async function submitForm({hostname, ok = true, body = {success: true}, turnstile, sent = [], scripts = [], clock = {now: 0}, beforeSubmit = () => {}, fullName, deferHumanCheck = false, observerAvailable = true, product = 'motorized-shades'} = {}) {
+async function submitForm({hostname, ok = true, body = {success: true}, turnstile, sent = [], scripts = [], clock = {now: 0}, beforeSubmit = () => {}, fullName, deferHumanCheck = false, observerAvailable = true, product = 'motorized-shades', placed = {before: [], after: [], scrolled: []}, focusInForm = true} = {}) {
   const values = {firstName: 'Jane', lastName: 'Doe', phone: '(830) 555-0100', email: 'jane@example.com', product};
   if (fullName !== undefined) {
     delete values.firstName; delete values.lastName; values.fullName = fullName;
   }
-  const node = () => ({hidden: true, textContent: '', disabled: false, setAttribute() {}, removeAttribute() {}, getAttribute: () => null, addEventListener() {}, focus() {}, before() {}});
+  const node = () => ({hidden: true, textContent: '', disabled: false, setAttribute() {}, removeAttribute() {}, getAttribute: () => null, addEventListener() {}, focus() {}, before: (...nodes) => placed.before.push(...nodes), after: (...nodes) => placed.after.push(...nodes)});
+  // What form.js creates: the Turnstile container and its note.
+  const element = tag => {
+    const classes = new Set();
+    const el = {
+      tag, className: '', textContent: '', attributes: {},
+      setAttribute(name, value) { el.attributes[name] = value; },
+      classList: {add: name => classes.add(name), remove: name => classes.delete(name), contains: name => classes.has(name)},
+      scrollIntoView(options) { placed.scrolled.push([el.className, options]); },
+    };
+    return el;
+  };
   const elements = Object.fromEntries(Object.entries(values).map(([name, value]) => [name, {...node(), value, validity: {valid: true}}]));
   const listeners = {};
-  const form = {...node(), elements, dataset: {deferHumanCheck: String(deferHumanCheck)}, querySelector: node, addEventListener: (name, callback) => { listeners[name] = callback; }, reset() {}};
+  const form = {...node(), elements, dataset: {deferHumanCheck: String(deferHumanCheck)}, querySelector: node, addEventListener: (name, callback) => { listeners[name] = callback; }, reset() {}, contains: target => target === 'field-in-form'};
   const calls = [];
   const window = {gtag: (...args) => calls.push(args), location: {hostname, pathname: '/'}};
   let approach;
@@ -81,7 +92,9 @@ async function submitForm({hostname, ok = true, body = {success: true}, turnstil
     } : undefined,
     document: {
       querySelector: selector => selector === '#consultation-form' ? form : node(),
-      createElement: () => ({}),
+      // A field inside the form has focus, or (focusInForm: false) the visitor is still reading.
+      activeElement: focusInForm ? 'field-in-form' : 'body',
+      createElement: element,
       head: {append: script => {
         scripts.push(script.src);
         queueMicrotask(() => { if (turnstile) { window.turnstile = turnstile; window.onTurnstileLoad(); } else script.onerror(); });
@@ -203,6 +216,50 @@ test('Turnstile: no lead is sent while Cloudflare is asking for a tick', async (
   const turnstile = {render: (container, options) => { options['before-interactive-callback'](); return 'w1'; }, getResponse: () => '', reset() {}};
   assert.deepEqual(await submitForm({hostname: 'go.beaconblinds.com', turnstile, sent}), []);
   assert.equal(sent.length, 0);
+});
+
+test('Turnstile: the widget goes below the submit button, still in the form, with a note shown only during a challenge', async () => {
+  // Above the button, a challenge appearing (about 65 px) pushed the button down after the page
+  // had settled: a layout shift the visitor didn't cause.
+  let options;
+  const placed = {before: [], after: [], scrolled: []};
+  const turnstile = {render: (container, o) => { options = o; o['before-interactive-callback'](); return 'w1'; }, getResponse: () => '', reset() {}};
+  await submitForm({hostname: 'go.beaconblinds.com', fullName: 'Jane Smith', turnstile, placed, focusInForm: true});
+  assert.deepEqual(placed.before, []);
+  assert.deepEqual(placed.after.map(el => el.className), ['lead-form-turnstile-note', 'lead-form-turnstile']);
+  const [note, container] = placed.after;
+  assert.equal(note.tag, 'p');
+  assert.equal(note.attributes['aria-live'], 'polite');
+  assert.equal(note.textContent, 'One quick check: tap the box below the button.');
+  assert.ok(container.classList.contains('is-interactive'));
+  assert.equal(JSON.stringify(placed.scrolled), JSON.stringify([['lead-form-turnstile', {block: 'nearest'}]]));
+  options['after-interactive-callback']();
+  assert.equal(note.textContent, '');
+});
+
+test('Turnstile: a challenge that appears while the visitor is not in the form shows the note but does not scroll the page', async () => {
+  // Scrolling on its own while someone is still reading is a layout shift they didn't cause.
+  const placed = {before: [], after: [], scrolled: []};
+  const turnstile = {render: (container, o) => { o['before-interactive-callback'](); return 'w1'; }, getResponse: () => '', reset() {}};
+  await submitForm({hostname: 'go.beaconblinds.com', fullName: 'Jane Smith', turnstile, placed, focusInForm: false});
+  const [note, container] = placed.after;
+  assert.equal(note.textContent, 'One quick check: tap the box below the button.');
+  assert.ok(container.classList.contains('is-interactive'));
+  assert.deepEqual(placed.scrolled, []);
+});
+
+test('Turnstile: without a challenge the note stays empty and nothing scrolls', async () => {
+  const placed = {before: [], after: [], scrolled: []};
+  await submitForm({hostname: 'go.beaconblinds.com', turnstile: staleWidget().turnstile, placed});
+  assert.equal(placed.after[0].textContent, '');
+  assert.deepEqual(placed.scrolled, []);
+});
+
+test('the Turnstile styles give the widget a small gap below the button only once it shows', async () => {
+  const css = await readFile(new URL('./dist/beacon.css', import.meta.url), 'utf8');
+  assert.match(css, /\.lead-form-turnstile\.is-interactive\{margin-top:8px;min-height:65px\}/);
+  assert.match(css, /\.hardwood-form \.lead-form-turnstile-note:empty\{margin:0\}/);
+  assert.doesNotMatch(css, /\.lead-form-turnstile\{margin-top/);
 });
 
 test('Turnstile: a failed script still sends the lead, with an empty token', async () => {

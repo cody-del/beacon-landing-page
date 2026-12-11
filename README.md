@@ -47,6 +47,7 @@ The `beaconblindsland` project is connected to `main` in this repository. Netlif
 - Widget: "Beacon Blinds lead forms" in the gbp@shadestrategy.com Cloudflare account (Managed mode, shared with beaconblinds.com).
 - Site key: `0x4AAAAAAF2pY6JkEWdgaHa3` (public, in `form.js`), used only on `go.beaconblinds.com`. Every other host, such as deploy previews and localhost, uses Cloudflare's always-pass test key `1x00000000000000000000AA` and needs no secret.
 - Secret: the Netlify variable `TURNSTILE_SECRET_KEY` on `beaconblindsland` (Production context, Functions scope, marked secret). Without it the check is off. Netlify functions read it at deploy time, so redeploy after setting it.
+- Placement (2026-12-12): When Cloudflare does ask for a tick, the widget appears directly below the submit button (still inside the form), with a short polite note, “One quick check: tap the box below the button.”, shown only during the challenge; above the button it used to push the button down about 65 px after the page had settled, a layout shift the visitor didn't cause. `form.js` adds `.is-interactive` to the widget's box then; the styles are in `dist/beacon.css` (rebuild with `node motorized-shades/build-interior.mjs`). `tracking.test.mjs` checks the order.
 - The local preview server (`server.mjs`) does not run the check.
 
 ## Tracking

@@ -951,7 +951,11 @@
 
 /* Keep the full hero introduction to three balanced lines on desktop. */
 @media(min-width:1024px){.paper-description{max-width:900px;text-wrap:balance}}
-.lead-form-turnstile{margin-top:18px;max-width:100%}.lead-form-turnstile:empty{display:none}
+/* Turnstile sits BELOW the submit button, invisible unless Cloudflare asks for a tick. form.js adds
+   .is-interactive then; the min-height reserves the widget's 65px so scrolling it into view lands right.
+   The polite note above it takes no space while empty. */
+.lead-form-turnstile{max-width:100%}.lead-form-turnstile:empty{display:none}.lead-form-turnstile.is-interactive{margin-top:8px;min-height:65px}
+.hardwood-form .lead-form-turnstile-note{margin:8px 0 0;font-size:14px;line-height:1.4;text-align:center}.hardwood-form .lead-form-turnstile-note:empty{margin:0}
 
 /* reviews.css */
 .reviews-section{padding:30px 28px;background:#f5f5f5;color:#555b5e;font-family:Inter,Arial,sans-serif}
