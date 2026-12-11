@@ -142,3 +142,13 @@ for (const [name, html] of Object.entries(pages)) {
 test('review "Read more" buttons are at least 24 px tall', () => {
   assert.match(read('reviews.css'), /\.reviews-read-more\{[^}]*min-height:24px;margin:18px 0 28px;/);
 });
+
+test('review cards contain their hidden "5 out of 5 stars" text, so it cannot widen the page on phones', () => {
+  // .reviews-sr-only is position:absolute. Without a positioned card it escapes the review carousel's
+  // overflow clip and the off-screen cards' hidden text widened phone layouts to ~1,550-3,600 px
+  // (live 2026-12-12: the page loaded zoomed out and taps on the submit button hit the email field).
+  for (const file of ['reviews.css', 'interior.bundle.css', 'index.html', 'exterior-shades/index.html']) {
+    const text = read(file);
+    assert.match(text, /\.reviews-card\{position:relative;/, file);
+  }
+});
