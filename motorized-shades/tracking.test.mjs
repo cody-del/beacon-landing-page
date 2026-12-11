@@ -233,11 +233,47 @@ test('Turnstile: the widget goes below the submit button, still in the form, wit
   assert.equal(note.textContent, 'One quick check: tick the box below the button.');
   assert.ok(container.classList.contains('is-interactive'));
   assert.equal(JSON.stringify(placed.scrolled), JSON.stringify([['lead-form-turnstile', {block: 'nearest'}]]));
-  // After the tick the note changes instead of emptying, so the success box below it doesn't
-  // jump up; the widget keeps its spacing class.
+  // The challenge leaves interactive mode: "Checking…", not an empty note, so the box below
+  // doesn't jump up; the widget keeps its spacing. Cloudflare's success callback then says "Thanks".
   options['after-interactive-callback']();
+  assert.equal(note.textContent, 'Checking…');
+  assert.ok(container.classList.contains('is-interactive'));
+  options.callback('token-ok');
   assert.equal(note.textContent, 'Thanks — check complete.');
   assert.ok(container.classList.contains('is-interactive'));
+});
+
+test('Turnstile: a failed send, an expired token or an error clears the note and spacing; a new challenge shows the tick note again', async () => {
+  let options;
+  let token = '';
+  const placed = {before: [], after: [], scrolled: []};
+  const turnstile = {
+    render: (container, o) => { options = o; o['before-interactive-callback'](); return 'w1'; },
+    getResponse: () => token, isExpired: () => false,
+    // Like Cloudflare after a reset: a fresh token arrives through the success callback.
+    reset() { token = 'token-2'; options.callback(token); },
+  };
+  let note, container;
+  await submitForm({hostname: 'go.beaconblinds.com', fullName: 'Jane Smith', turnstile, placed, ok: false, body: {error: 'Not sent'},
+    beforeSubmit() {
+      [note, container] = placed.after;
+      options['after-interactive-callback']();
+      token = 'token-1';
+      options.callback(token);
+      assert.equal(note.textContent, 'Thanks — check complete.');
+    }});
+  // The send failed, so form.js reset the widget. The note was cleared first, so the fresh token
+  // doesn't bring "Thanks" back next to the error.
+  const cleared = () => { assert.equal(note.textContent, ''); assert.ok(!container.classList.contains('is-interactive')); };
+  cleared();
+  options['before-interactive-callback']();
+  assert.equal(note.textContent, 'One quick check: tick the box below the button.');
+  assert.ok(container.classList.contains('is-interactive'));
+  options['expired-callback']();
+  cleared();
+  options['before-interactive-callback']();
+  options['error-callback']();
+  cleared();
 });
 
 test('Turnstile: a challenge that appears while the visitor is not in the form shows the note but does not scroll the page', async () => {
