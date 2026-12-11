@@ -949,7 +949,7 @@
 .reviews-card{min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;padding:22px 21px;background:#fff;border:1px solid #d0d4d3;border-radius:9px;text-align:left;box-shadow:0 0 0 1px #00000002}
 .reviews-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .reviews-google-icon{flex-shrink:0}
-.paper-landing .reviews-source,.reviews-source{font-size:14px;line-height:1.5;color:#7b807e;margin:0 0 9px}
+.paper-landing .reviews-source,.reviews-source{font-size:14px;line-height:1.5;color:#636966;margin:0 0 9px}
 .paper-landing .reviews-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;min-height:100px;font-size:16px;line-height:25px;font-weight:400;margin:0;white-space:pre-line;color:#555b5e}
 .reviews-read-more{align-self:flex-start;cursor:pointer;color:#555b5e;border:0;background:none;padding:0;margin:19px 0 29px;font:400 15px/1.5 Inter,Arial,sans-serif;text-decoration:underline;text-underline-offset:3px}
 .reviews-read-more:hover{color:#96580e}

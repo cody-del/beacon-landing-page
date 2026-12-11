@@ -230,11 +230,14 @@ test('Turnstile: the widget goes below the submit button, still in the form, wit
   const [note, container] = placed.after;
   assert.equal(note.tag, 'p');
   assert.equal(note.attributes['aria-live'], 'polite');
-  assert.equal(note.textContent, 'One quick check: tap the box below the button.');
+  assert.equal(note.textContent, 'One quick check: tick the box below the button.');
   assert.ok(container.classList.contains('is-interactive'));
   assert.equal(JSON.stringify(placed.scrolled), JSON.stringify([['lead-form-turnstile', {block: 'nearest'}]]));
+  // After the tick the note changes instead of emptying, so the success box below it doesn't
+  // jump up; the widget keeps its spacing class.
   options['after-interactive-callback']();
-  assert.equal(note.textContent, '');
+  assert.equal(note.textContent, 'Thanks — check complete.');
+  assert.ok(container.classList.contains('is-interactive'));
 });
 
 test('Turnstile: a challenge that appears while the visitor is not in the form shows the note but does not scroll the page', async () => {
@@ -243,7 +246,7 @@ test('Turnstile: a challenge that appears while the visitor is not in the form s
   const turnstile = {render: (container, o) => { o['before-interactive-callback'](); return 'w1'; }, getResponse: () => '', reset() {}};
   await submitForm({hostname: 'go.beaconblinds.com', fullName: 'Jane Smith', turnstile, placed, focusInForm: false});
   const [note, container] = placed.after;
-  assert.equal(note.textContent, 'One quick check: tap the box below the button.');
+  assert.equal(note.textContent, 'One quick check: tick the box below the button.');
   assert.ok(container.classList.contains('is-interactive'));
   assert.deepEqual(placed.scrolled, []);
 });
