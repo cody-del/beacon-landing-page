@@ -60,7 +60,7 @@ test('the lead form still reports to Beacon\'s Submit Lead Form action', () => {
 
 // Runs form.js against a stub page, submits once, and returns every gtag call. By default the
 // Turnstile script fails to load; pass a `turnstile` stub to have it load instead.
-async function submitForm({hostname, ok = true, body = {success: true}, turnstile, sent = [], scripts = [], clock = {now: 0}, beforeSubmit = () => {}, fullName, deferHumanCheck = false, observerAvailable = true, product = 'motorized-shades', placed = {before: [], after: [], scrolled: []}} = {}) {
+async function submitForm({hostname, ok = true, body = {success: true}, turnstile, sent = [], scripts = [], clock = {now: 0}, beforeSubmit = () => {}, fullName, deferHumanCheck = false, observerAvailable = true, product = 'motorized-shades', placed = {before: [], after: [], scrolled: []}, focusInForm = true} = {}) {
   const values = {firstName: 'Jane', lastName: 'Doe', phone: '(830) 555-0100', email: 'jane@example.com', product};
   if (fullName !== undefined) {
     delete values.firstName; delete values.lastName; values.fullName = fullName;
@@ -79,7 +79,7 @@ async function submitForm({hostname, ok = true, body = {success: true}, turnstil
   };
   const elements = Object.fromEntries(Object.entries(values).map(([name, value]) => [name, {...node(), value, validity: {valid: true}}]));
   const listeners = {};
-  const form = {...node(), elements, dataset: {deferHumanCheck: String(deferHumanCheck)}, querySelector: node, addEventListener: (name, callback) => { listeners[name] = callback; }, reset() {}};
+  const form = {...node(), elements, dataset: {deferHumanCheck: String(deferHumanCheck)}, querySelector: node, addEventListener: (name, callback) => { listeners[name] = callback; }, reset() {}, contains: target => target === 'field-in-form'};
   const calls = [];
   const window = {gtag: (...args) => calls.push(args), location: {hostname, pathname: '/'}};
   let approach;
@@ -92,6 +92,8 @@ async function submitForm({hostname, ok = true, body = {success: true}, turnstil
     } : undefined,
     document: {
       querySelector: selector => selector === '#consultation-form' ? form : node(),
+      // A field inside the form has focus, or (focusInForm: false) the visitor is still reading.
+      activeElement: focusInForm ? 'field-in-form' : 'body',
       createElement: element,
       head: {append: script => {
         scripts.push(script.src);
@@ -222,7 +224,7 @@ test('Turnstile: the widget goes below the submit button, still in the form, wit
   let options;
   const placed = {before: [], after: [], scrolled: []};
   const turnstile = {render: (container, o) => { options = o; o['before-interactive-callback'](); return 'w1'; }, getResponse: () => '', reset() {}};
-  await submitForm({hostname: 'go.beaconblinds.com', fullName: 'Jane Smith', turnstile, placed});
+  await submitForm({hostname: 'go.beaconblinds.com', fullName: 'Jane Smith', turnstile, placed, focusInForm: true});
   assert.deepEqual(placed.before, []);
   assert.deepEqual(placed.after.map(el => el.className), ['lead-form-turnstile-note', 'lead-form-turnstile']);
   const [note, container] = placed.after;
@@ -233,6 +235,17 @@ test('Turnstile: the widget goes below the submit button, still in the form, wit
   assert.equal(JSON.stringify(placed.scrolled), JSON.stringify([['lead-form-turnstile', {block: 'nearest'}]]));
   options['after-interactive-callback']();
   assert.equal(note.textContent, '');
+});
+
+test('Turnstile: a challenge that appears while the visitor is not in the form shows the note but does not scroll the page', async () => {
+  // Scrolling on its own while someone is still reading is a layout shift they didn't cause.
+  const placed = {before: [], after: [], scrolled: []};
+  const turnstile = {render: (container, o) => { o['before-interactive-callback'](); return 'w1'; }, getResponse: () => '', reset() {}};
+  await submitForm({hostname: 'go.beaconblinds.com', fullName: 'Jane Smith', turnstile, placed, focusInForm: false});
+  const [note, container] = placed.after;
+  assert.equal(note.textContent, 'One quick check: tap the box below the button.');
+  assert.ok(container.classList.contains('is-interactive'));
+  assert.deepEqual(placed.scrolled, []);
 });
 
 test('Turnstile: without a challenge the note stays empty and nothing scrolls', async () => {
