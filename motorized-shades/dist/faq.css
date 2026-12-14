@@ -1,0 +1,13 @@
+/* Common questions (draft for client approval): native <details>, one open at a time is not enforced. */
+.beacon-faq{background:#fff}
+.beacon-faq h2{text-align:center;margin-bottom:24px}
+.beacon-faq-list{max-width:760px;margin:0 auto;display:grid;gap:12px}
+.beacon-faq details{border:1px solid #dedad3;border-radius:14px;background:#faf9f7}
+.beacon-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px;padding:14px 20px;font-weight:600;font-size:17px;line-height:1.4;color:#211b12}
+.beacon-faq summary::-webkit-details-marker{display:none}
+.beacon-faq summary::after{content:"+";flex:none;font-size:24px;line-height:1;color:#9a5a00}
+.beacon-faq details[open] summary::after{content:"\2212"}
+.beacon-faq summary:focus-visible{outline:3px solid #9a5a00;outline-offset:2px;border-radius:14px}
+.beacon-faq details p{margin:0;padding:0 20px 18px;font-size:16px;line-height:1.65;color:#3d3a35}
+@media(max-width:600px){.beacon-faq summary{padding:12px 16px;font-size:16px}.beacon-faq details p{padding:0 16px 16px}}
+.product-exterior-shades .beacon-faq .exterior-bottom-cta{margin-top:32px}

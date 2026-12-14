@@ -19,7 +19,7 @@ async function inline(pagePath, styleId, placeholder, css) {
 
 // Interior page (/): the interior fonts are declared in interior.css, so styles.css's are dropped.
 const interior = await bundle(
-  ['styles.css', 'beacon.css', 'reviews.css', 'service-area.css', 'gallery.css', 'hero-video.css', 'interior.css', 'hero-quote.css'],
+  ['styles.css', 'beacon.css', 'reviews.css', 'service-area.css', 'gallery.css', 'hero-video.css', 'interior.css', 'hero-quote.css', 'faq.css'],
   (name, text) => name === 'styles.css' ? text.replace(/@font-face\s*\{[^}]*\}/g, '') : text,
 );
 await writeFile(new URL('interior.bundle.css', root), interior);
@@ -29,7 +29,7 @@ await inline('index.html', 'interior-styles', '<link rel="stylesheet" href="inte
 // stylesheet now loads with the map (landing.js). Relative asset URLs in the shared files
 // resolved against the site root as linked stylesheets, so they become root-absolute here.
 const exterior = await bundle(
-  ['styles.css', 'beacon.css', 'reviews.css', 'service-area.css', 'hero-video.css', 'exterior-shades/exterior-shades.css', 'hero-quote.css'],
+  ['styles.css', 'beacon.css', 'reviews.css', 'service-area.css', 'hero-video.css', 'exterior-shades/exterior-shades.css', 'hero-quote.css', 'faq.css'],
   (name, text) => text.replace(/url\((['"]?)assets\//g, 'url($1/assets/'),
 );
 await inline('exterior-shades/index.html', 'exterior-styles', '<link rel="stylesheet" href="\\/exterior-shades\\/bundle\\.css">', exterior);
