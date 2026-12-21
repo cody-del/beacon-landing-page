@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {verifyHuman, SITEVERIFY_URL, TOKEN_FIELD} from './turnstile.mjs';
 import {createConsultationHandler} from './consultation-http.mjs';
+import {tokenOriginProblem} from './turnstile.mjs';
 
 // The secret is passed explicitly, so a build's real TURNSTILE_SECRET_KEY is never read.
 const env = {TURNSTILE_SECRET_KEY: 'test-secret-not-real'};
@@ -25,7 +26,7 @@ test('without a secret the check is off and Cloudflare is not called', async () 
 });
 
 test('a token Cloudflare accepts passes, sent with the secret and the visitor IP', async () => {
-  const {calls, fetcher} = cloudflare({success: true});
+  const {calls, fetcher} = cloudflare({success: true, hostname: 'www.beaconblinds.com', action: 'consultation'});
   assert.equal(await verifyHuman('token-1', '1.2.3.4', {fetcher, env}), true);
   assert.equal(calls[0].url, SITEVERIFY_URL);
   assert.deepEqual(Object.fromEntries(calls[0].body), {secret: 'test-secret-not-real', response: 'token-1', remoteip: '1.2.3.4'});
@@ -72,4 +73,21 @@ test('an accepted check passes the lead on without the token', async () => {
   assert.equal((await post(handle)).status, 200);
   assert.deepEqual(checked, [['token-1', '203.0.113.7']]);
   assert.deepEqual(seen, [lead]);
+});
+
+test('accepts tokens solved on beaconblinds.com, www. or go.', () => {
+  for (const hostname of ['beaconblinds.com', 'www.beaconblinds.com', 'go.beaconblinds.com', 'WWW.BEACONBLINDS.COM']) assert.equal(tokenOriginProblem({success: true, hostname, action: 'consultation'}), null);
+});
+
+test('refuses tokens Cloudflare accepted on any other host, or with no hostname', async () => {
+  for (const hostname of ['evil.example', 'beaconblinds.com.evil.example', 'notbeaconblinds.com', undefined]) {
+    assert.match(tokenOriginProblem({success: true, hostname, action: 'consultation'}), /unexpected hostname/);
+  }
+  const {fetcher} = cloudflare({success: true, hostname: 'evil.example', action: 'consultation'});
+  assert.equal(await verifyHuman('token-1', '203.0.113.1', {fetcher, env: {TURNSTILE_SECRET_KEY: 'test-secret-not-real'}}), false);
+});
+
+test('refuses a token minted for another action on the same widget', () => {
+  assert.match(tokenOriginProblem({hostname: 'www.beaconblinds.com', action: 'other-form'}), /unexpected action/);
+  assert.equal(tokenOriginProblem({hostname: 'www.beaconblinds.com', action: ''}), null);
 });
