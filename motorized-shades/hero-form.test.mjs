@@ -152,3 +152,11 @@ test('review cards contain their hidden "5 out of 5 stars" text, so it cannot wi
     assert.match(text, /\.reviews-card\{position:relative;/, file);
   }
 });
+
+test('both pages show the Google review count by the hero form and say what happens after the form is sent', () => {
+  for (const file of ['index.html', 'exterior-shades/index.html']) {
+    const text = read(file);
+    assert.match(text, /<span class="review-badge-caption">86 Google reviews<\/span>/, file);
+    assert.match(text, /We’ll contact you to arrange your free in-home consultation\. By submitting/, file);
+  }
+});
