@@ -32,6 +32,20 @@ export const PRODUCTS = {
   },
 };
 
+// The ad values form.js reads from the page's address, in the order the note lists them.
+// Google sends gbraid or wbraid instead of gclid for some iPhone clicks.
+const AD_CLICK_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'fbclid'];
+
+// One line per known value. Anyone can write these in an address, so each is kept to one
+// line of plain text and 200 characters, and other names are ignored.
+function adClickLines(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return [];
+  return AD_CLICK_KEYS.flatMap(key => {
+    const value = typeof raw[key] === 'string' ? raw[key].replace(/[\s\u0000-\u001f\u007f-\u009f]+/g, ' ').trim().slice(0, 200) : '';
+    return value ? [`${key}: ${value}`] : [];
+  });
+}
+
 export async function submitConsultation(data, {fetcher = fetch, rateLimited = () => false, env = process.env} = {}) {
   const fail = (status, error) => ({status, body: {success: false, error}});
   if (!data || typeof data !== 'object' || Array.isArray(data)) return fail(400, 'Please check your contact details.');
@@ -102,6 +116,7 @@ export async function submitConsultation(data, {fetcher = fetch, rateLimited = (
     return fail(502, `We couldn’t confirm your request. Please call ${PHONE} before submitting again.`);
   }
 
+  const adLines = adClickLines(data.adClick);
   // By now the lead is in GHL and its workflow has started. A missing note is
   // logged, not shown: the visitor would submit again, and the conversion
   // would never be reported for a real lead.
@@ -114,6 +129,7 @@ export async function submitConsultation(data, {fetcher = fetch, rateLimited = (
         `Source page: ${lead.sourcePage}`,
         `Form: ${lead.formName}`,
         `Campaign: ${LEAD_TAG}`,
+        ...(adLines.length ? ["Ad and campaign details from the visitor's link:", ...adLines] : []),
       ].join('\n'),
     });
     if (!noted.ok) console.error(`[consultation] GHL did not save the lead note (HTTP ${noted.status})`);
