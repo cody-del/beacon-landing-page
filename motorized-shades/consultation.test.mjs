@@ -135,3 +135,20 @@ test('rate-limited visitors are told to wait, and only valid leads count toward 
   await submitConsultation({...valid, phone: '1'}, {env, fetcher: mustNotCall, rateLimited: () => {checks++; return false;}});
   assert.equal(checks, 0);
 });
+
+test('ad values from the address go at the end of the lead note, and nowhere else', async () => {
+  const send = async adClick => {
+    const ghl = fakeGhl();
+    assert.equal((await submitConsultation({...valid, adClick}, {env, fetcher: ghl.fetcher})).status, 200);
+    return ghl.calls.map(call => call.body);
+  };
+  const plain = await send(undefined);
+  const [upsert, tags, note] = await send({utm_term: 'motorized shades', gclid: 'Cj0-1', gbraid: 'gb-1', wbraid: 'wb-1', email: 'x@example.com'});
+  assert.deepEqual([upsert, tags], plain.slice(0, 2));
+  assert.equal(note.body, `${plain[2].body}\nAd and campaign details from the visitor's link:\nutm_term: motorized shades\ngclid: Cj0-1\ngbraid: gb-1\nwbraid: wb-1`);
+  for (const none of [null, 'gclid', ['gclid'], {}, {email: 'x@example.com', gclid: '  ', utm_term: {a: 1}}]) {
+    assert.deepEqual(await send(none), plain, JSON.stringify(none));
+  }
+  const messy = await send({utm_campaign: 'a\nPhone:\u0000 1', gclid: 'x'.repeat(400)});
+  assert.ok(messy[2].body.endsWith(`:\nutm_campaign: a Phone: 1\ngclid: ${'x'.repeat(200)}`));
+});

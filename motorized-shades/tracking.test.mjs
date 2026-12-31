@@ -60,7 +60,7 @@ test('the lead form still reports to Beacon\'s Submit Lead Form action', () => {
 
 // Runs form.js against a stub page, submits once, and returns every gtag call. By default the
 // Turnstile script fails to load; pass a `turnstile` stub to have it load instead.
-async function submitForm({hostname, ok = true, body = {success: true}, turnstile, sent = [], scripts = [], clock = {now: 0}, beforeSubmit = () => {}, fullName, deferHumanCheck = false, observerAvailable = true, product = 'motorized-shades', placed = {before: [], after: [], scrolled: []}, focusInForm = true} = {}) {
+async function submitForm({hostname, search, ok = true, body = {success: true}, turnstile, sent = [], scripts = [], clock = {now: 0}, beforeSubmit = () => {}, fullName, deferHumanCheck = false, observerAvailable = true, product = 'motorized-shades', placed = {before: [], after: [], scrolled: []}, focusInForm = true} = {}) {
   const values = {firstName: 'Jane', lastName: 'Doe', phone: '(830) 555-0100', email: 'jane@example.com', product};
   if (fullName !== undefined) {
     delete values.firstName; delete values.lastName; values.fullName = fullName;
@@ -81,10 +81,11 @@ async function submitForm({hostname, ok = true, body = {success: true}, turnstil
   const listeners = {};
   const form = {...node(), elements, dataset: {deferHumanCheck: String(deferHumanCheck)}, querySelector: node, addEventListener: (name, callback) => { listeners[name] = callback; }, reset() {}, contains: target => target === 'field-in-form'};
   const calls = [];
-  const window = {gtag: (...args) => calls.push(args), location: {hostname, pathname: '/'}};
+  const window = {gtag: (...args) => calls.push(args), location: {hostname, pathname: '/', search}};
   let approach;
   vm.runInNewContext(formJs, {
     window,
+    URLSearchParams,
     IntersectionObserver: observerAvailable ? class {
       constructor(callback) { approach = () => callback([{isIntersecting: true}]); }
       observe() {}
@@ -370,4 +371,12 @@ test('the lead conversion carries the GHL contact id as transaction_id', async (
   // An older function without the id still reports the lead, just without the id.
   const withoutId = await submitForm({hostname: 'go.beaconblinds.com'});
   assert.equal(withoutId.find(([, name]) => name === 'conversion')[2].transaction_id, undefined);
+});
+
+test('the form sends the known ad values from the address, and nothing when there are none', async () => {
+  const sent = [];
+  await submitForm({hostname: 'localhost', sent, search: '?utm_term=motorized+shades&gclid=Cj0-1&gbraid=&email=x%40example.com&utm_campaign=' + 'c'.repeat(400)});
+  await submitForm({hostname: 'localhost', sent, search: ''});
+  assert.deepEqual(sent[0].adClick, {utm_term: 'motorized shades', gclid: 'Cj0-1', utm_campaign: 'c'.repeat(200)});
+  assert.equal('adClick' in sent[1], false);
 });
